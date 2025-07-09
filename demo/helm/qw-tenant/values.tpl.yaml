@@ -240,3 +240,40 @@ quickwit:
         access_key_id: {{ tenant_name }}
         secret_access_key: {{ tenant_password }}
         endpoint: http://release-name-minio.{{ tenant_name }}.svc.cluster.local:9000
+
+  bootstrap:
+    enabled: true
+
+  seed:
+    indexes:
+      - version: 0.8
+        index_id: my-metrics
+        doc_mapping:
+          field_mappings:
+            - name: time
+              type: datetime
+              fast: true
+              input_formats:
+                - unix_timestamp
+              output_format: unix_timestamp_secs
+            - name: cpu
+              type: f64
+              fast: true
+              indexed: true
+            - name: ram
+              type: f64
+              fast: true
+              indexed: true
+            - name: disk
+              type: f64
+              fast: true
+              indexed: true
+          timestamp_field: time
+        search_settings:
+          default_search_fields: [cpu, ram, disk]
+        indexing_settings:
+          merge_policy:
+            type: limit_merge
+            max_merge_ops: 3
+            merge_factor: 10
+            max_merge_factor: 12
